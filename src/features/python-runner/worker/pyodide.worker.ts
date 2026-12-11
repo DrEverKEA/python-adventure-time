@@ -44,6 +44,22 @@ async function initPyodide() {
   }
 }
 
+function formatPythonError(raw: string): string {
+  const lines = raw.trim().split("\n");
+  const userFrameIndex = lines.findIndex((line) =>
+    line.includes('File "<exec>"'),
+  );
+
+  if (userFrameIndex === -1) {
+    return raw.trim();
+  }
+
+  return [
+    "Traceback (most recent call last):",
+    ...lines.slice(userFrameIndex),
+  ].join("\n");
+}
+
 workerScope.addEventListener("message", async (event) => {
   const { type, id, code, testCode } = event.data;
   if (type !== "RUN_CODE") return;
@@ -90,7 +106,7 @@ workerScope.addEventListener("message", async (event) => {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
+    const rawMessage = err instanceof Error ? err.message : String(err);
     workerScope.postMessage({
       type: "RESULT",
       id,
@@ -98,7 +114,7 @@ workerScope.addEventListener("message", async (event) => {
         passed: false,
         stdout: stdoutLines.join("\n"),
         stderr: stderrLines.join("\n"),
-        error: message,
+        error: formatPythonError(rawMessage),
       },
     });
   } finally {
