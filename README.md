@@ -1,75 +1,46 @@
-# React + TypeScript + Vite
+# Python Adventure Time
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+An interactive, mobile-first Python learning platform that runs real Python directly in the browser using WebAssembly—no backend servers required.
 
-Currently, two official plugins are available:
+**Live Demo:** [python-adventure-time.vercel.app](https://python-adventure-time.vercel.app)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **In-Browser Python Execution:** Runs real Python 3 via Pyodide (WebAssembly) isolated inside a dedicated Web Worker, with fresh execution namespaces per run and a 5-second infinite-loop kill switch.
+- **Interactive Lesson Player:** Supports multiple exercise types powered by a TypeScript discriminated union—interactive quizzes, step-by-step algorithm visualizers (e.g., Two Pointers), and CodeMirror 6 coding challenges with automated assertion grading.
+- **Adventure Map & Persistent Progress:** Duolingo-style winding lesson path with automatic unlocking, idempotent XP tracking, and `localStorage` persistence via Zustand.
+- **Schema-Validated Curriculum:** All lessons and exercises are validated at build/test time using Zod schemas and cross-field `.superRefine()` rules.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech Stack
 
-## Expanding the ESLint configuration
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, Motion, Lucide Icons
+- **Code Editor & Runtime:** CodeMirror 6 (`@uiw/react-codemirror`), Pyodide (WebAssembly Web Worker)
+- **State & Validation:** Zustand (`persist` middleware), Zod
+- **Testing & CI/CD:** Vitest, React Testing Library, ESLint, GitHub Actions, Vercel
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Local Development
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+```bash
+# Install dependencies
+npm install
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+# Start local dev server
+npm run dev
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+# Run full quality gate (typecheck, lint, unit & UI tests)
+npm run typecheck && npm run lint && npm run test
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+## Architecture
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+├── app/                # App shell and React Router configuration
+├── curriculum/         # Zod schemas, section modules, and data integrity tests
+├── features/
+│   ├── adventure-map/  # Winding lesson path and unlock logic
+│   ├── lesson-player/  # QuizCard, AlgoVisualizer, CodeChallenge, LessonPlayer
+│   ├── progress/       # Persisted Zustand XP & completion store
+│   └── python-runner/  # Pyodide Web Worker and timeout-protected React hook
+└── shared/             # Reusable UI primitives (e.g., InlineCodeText)
 ```
