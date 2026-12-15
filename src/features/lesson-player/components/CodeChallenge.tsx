@@ -50,7 +50,7 @@ export function CodeChallenge({ exercise, onComplete }: CodeChallengeProps) {
   return (
     <div className="flex flex-col gap-5">
       <h2 className="text-xl font-bold text-white">
-        <InlineCodeText text="{exercise.prompt}" />
+        <InlineCodeText text={exercise.prompt} />
       </h2>
 
       {/* CodeMirror Python Editor + Mobile Key Bar */}
@@ -71,7 +71,7 @@ export function CodeChallenge({ exercise, onComplete }: CodeChallengeProps) {
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
           <p>
-            <InlineCodeText text="{exercise.hints[hintIndex]}" />
+            <InlineCodeText text={exercise.hints[hintIndex]} />
           </p>
         </div>
       )}
