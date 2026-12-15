@@ -1,5 +1,7 @@
-import { useState } from "react";
-import CodeMirror from "@uiw/react-codemirror";
+import { useRef, useState } from "react";
+import CodeMirror, { type ReactCodeMirrorRef } from "@uiw/react-codemirror";
+import { MobileKeyBar } from "./MobileKeyBar";
+import { InlineCodeText } from "@/shared/ui/InlineCodeText";
 import { python } from "@codemirror/lang-python";
 import {
   CheckCircle2,
@@ -22,6 +24,22 @@ export function CodeChallenge({ exercise, onComplete }: CodeChallengeProps) {
   const [result, setResult] = useState<RunResult | null>(null);
   const [hintIndex, setHintIndex] = useState(-1);
 
+  const editorRef = useRef<ReactCodeMirrorRef>(null);
+
+  function handleInsertText(text: string) {
+    const view = editorRef.current?.view;
+    if (view) {
+      const { from, to } = view.state.selection.main;
+      view.dispatch({
+        changes: { from, to, insert: text },
+        selection: { anchor: from + text.length },
+      });
+      view.focus();
+      return;
+    }
+    setCode((prev) => prev + text);
+  }
+
   const { isReady, isRunning, initError, runPython } = usePythonRunner();
 
   async function handleRun() {
@@ -31,24 +49,30 @@ export function CodeChallenge({ exercise, onComplete }: CodeChallengeProps) {
 
   return (
     <div className="flex flex-col gap-5">
-      <h2 className="text-xl font-bold text-white">{exercise.prompt}</h2>
+      <h2 className="text-xl font-bold text-white">
+        <InlineCodeText text="{exercise.prompt}" />
+      </h2>
 
-      {/* CodeMirror Python Editor */}
+      {/* CodeMirror Python Editor + Mobile Key Bar */}
       <div className="overflow-hidden rounded-xl border border-slate-800">
         <CodeMirror
+          ref={editorRef}
           value={code}
           height="200px"
           theme="dark"
           extensions={[python()]}
           onChange={(val) => setCode(val)}
         />
+        <MobileKeyBar onInsert={handleInsertText} />
       </div>
 
       {/* Hints */}
       {hintIndex >= 0 && exercise.hints[hintIndex] && (
         <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-sm text-amber-200">
           <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-          <p>{exercise.hints[hintIndex]}</p>
+          <p>
+            <InlineCodeText text="{exercise.hints[hintIndex]}" />
+          </p>
         </div>
       )}
 
