@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { VisualizerExercise } from "@/curriculum/schema";
+import { InlineCodeText } from "@/shared/ui/InlineCodeText";
 
 interface AlgoVisualizerProps {
   exercise: VisualizerExercise;
@@ -16,7 +17,7 @@ export function AlgoVisualizer({ exercise, onComplete }: AlgoVisualizerProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="text-xl font-bold text-white">{exercise.prompt}</h2>
+      <h2 className="text-xl font-bold text-white"><InlineCodeText text={exercise.prompt} /></h2>
 
       {/* Array & Pointer Visualization */}
       <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">

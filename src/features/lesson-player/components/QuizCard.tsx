@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { CheckCircle2, XCircle } from "lucide-react";
 import type { QuizExercise } from "@/curriculum/schema";
+import { InlineCodeText } from "@/shared/ui/InlineCodeText";
 
 interface QuizCardProps {
   exercise: QuizExercise;
@@ -20,7 +21,7 @@ export function QuizCard({ exercise, onComplete }: QuizCardProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="text-xl font-bold text-white">{exercise.prompt}</h2>
+      <h2 className="text-xl font-bold text-white"><InlineCodeText text={exercise.prompt} /></h2>
 
       {exercise.codeSnippet && (
         <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900 p-4 font-mono text-sm text-indigo-300">
