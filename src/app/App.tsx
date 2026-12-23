@@ -1,10 +1,13 @@
+import { useState } from "react";
 import { BrowserRouter, Link } from "react-router";
 import { Sparkles, Terminal } from "lucide-react";
 import { useProgressStore } from "@/features/progress";
+import { ProgressDrawer } from "@/features/progress/components/ProgressDrawer";
 import { AppRoutes } from "./router";
 
 export function App() {
   const xp = useProgressStore((state) => state.xp);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   return (
     <BrowserRouter>
@@ -20,16 +23,25 @@ export function App() {
               </span>
             </Link>
 
-            <div className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-sm font-bold text-amber-400">
+            <button
+              type="button"
+              onClick={() => setIsDrawerOpen(true)}
+              className="flex cursor-pointer items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3.5 py-1.5 text-sm font-bold text-amber-400 transition-colors hover:bg-amber-500/20"
+            >
               <Sparkles className="h-4 w-4" />
               <span>{xp} XP</span>
-            </div>
+            </button>
           </div>
         </header>
 
         <main>
           <AppRoutes />
         </main>
+
+        <ProgressDrawer
+          isOpen={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+        />
       </div>
     </BrowserRouter>
   );
