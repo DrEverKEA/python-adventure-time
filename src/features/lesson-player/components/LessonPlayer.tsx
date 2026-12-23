@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Trophy } from "lucide-react";
+import { ArrowLeft, Flame, Sparkles, Trophy } from "lucide-react";
 import type { Lesson } from "@/curriculum/schema";
 import { useProgressStore } from "@/features/progress";
 import { QuizCard } from "./QuizCard";
@@ -14,8 +14,13 @@ interface LessonPlayerProps {
 export function LessonPlayer({ lesson, onExit }: LessonPlayerProps) {
   const [exerciseIndex, setExerciseIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
+  const [wasReplay, setWasReplay] = useState(false);
 
   const completeLesson = useProgressStore((state) => state.completeLesson);
+  const isLessonCompleted = useProgressStore(
+    (state) => state.isLessonCompleted,
+  );
+  const streak = useProgressStore((state) => state.streak);
 
   const totalExercises = lesson.exercises.length;
   const currentExercise = lesson.exercises[exerciseIndex];
@@ -27,6 +32,7 @@ export function LessonPlayer({ lesson, onExit }: LessonPlayerProps) {
     if (exerciseIndex + 1 < totalExercises) {
       setExerciseIndex((i) => i + 1);
     } else {
+      setWasReplay(isLessonCompleted(lesson.id));
       completeLesson(lesson.id, lesson.xpReward);
       setIsFinished(true);
     }
@@ -67,13 +73,28 @@ export function LessonPlayer({ lesson, onExit }: LessonPlayerProps) {
             Lesson Complete!
           </h2>
           <p className="mt-1 text-sm text-slate-300">{lesson.title}</p>
-          <p className="mt-4 rounded-full bg-amber-500/15 px-4 py-1.5 text-sm font-bold text-amber-400">
-            +{lesson.xpReward} XP Earned
-          </p>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            {wasReplay ? (
+              <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-4 py-1.5 text-sm font-bold text-emerald-300">
+                Practice Complete
+              </span>
+            ) : (
+              <span className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/15 px-4 py-1.5 text-sm font-bold text-amber-400">
+                <Sparkles className="h-4 w-4" />+{lesson.xpReward} XP Earned
+              </span>
+            )}
+
+            <span className="flex items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/15 px-4 py-1.5 text-sm font-bold text-orange-400">
+              <Flame className="h-4 w-4" />
+              {streak} Day Streak
+            </span>
+          </div>
+
           <button
             type="button"
             onClick={onExit}
-            className="mt-8 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white hover:bg-indigo-500"
+            className="mt-8 cursor-pointer rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-indigo-500"
           >
             Back to Adventure Map
           </button>
