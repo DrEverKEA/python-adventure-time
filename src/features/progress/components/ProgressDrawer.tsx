@@ -1,5 +1,12 @@
-import { useState } from "react";
-import { Award, CheckCircle2, RotateCcw, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  Award,
+  CheckCircle2,
+  Flame,
+  RotateCcw,
+  Sparkles,
+  X,
+} from "lucide-react";
 import { curriculum } from "@/curriculum";
 import { useProgressStore } from "../progressStore";
 
@@ -17,7 +24,26 @@ function getRank(xp: number): string {
 
 export function ProgressDrawer({ isOpen, onClose }: ProgressDrawerProps) {
   const [confirmReset, setConfirmReset] = useState(false);
-  const { xp, completedLessonIds, resetProgress } = useProgressStore();
+  const { xp, streak, completedLessonIds, resetProgress } = useProgressStore();
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -73,9 +99,15 @@ export function ProgressDrawer({ isOpen, onClose }: ProgressDrawerProps) {
                 {getRank(xp)}
               </p>
             </div>
-            <div className="flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-slate-950/60 px-3 py-1.5 text-sm font-bold text-amber-300">
-              <Sparkles className="h-4 w-4" />
-              {xp} XP
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 rounded-full border border-orange-500/40 bg-slate-950/60 px-2.5 py-1.5 text-sm font-bold text-orange-400">
+                <Flame className="h-4 w-4" />
+                {streak}d
+              </div>
+              <div className="flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-slate-950/60 px-3 py-1.5 text-sm font-bold text-amber-300">
+                <Sparkles className="h-4 w-4" />
+                {xp} XP
+              </div>
             </div>
           </div>
 

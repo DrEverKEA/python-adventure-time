@@ -27,4 +27,14 @@ describe("ProgressDrawer", () => {
     expect(useProgressStore.getState().xp).toBe(0);
     expect(useProgressStore.getState().completedLessonIds).toHaveLength(0);
   });
+
+  it("closes when the Escape key is pressed", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    render(<ProgressDrawer isOpen={true} onClose={onClose} />);
+    await user.keyboard("{Escape}");
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

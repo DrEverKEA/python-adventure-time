@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useProgressStore } from "@/features/progress";
+import { calculateNextStreak } from "./progressStore";
 
 describe("useProgressStore", () => {
   beforeEach(() => {
@@ -39,5 +40,23 @@ describe("useProgressStore", () => {
     const state = useProgressStore.getState();
     expect(state.xp).toBe(0);
     expect(state.completedLessonIds).toEqual([]);
+  });
+});
+
+describe("calculateNextStreak", () => {
+  it("starts at 1 on first-ever activity", () => {
+    expect(calculateNextStreak(null, 0, "2026-12-23")).toBe(1);
+  });
+
+  it("keeps the same streak when active again on the same day", () => {
+    expect(calculateNextStreak("2026-12-23", 4, "2026-12-23")).toBe(4);
+  });
+
+  it("increments streak on consecutive days", () => {
+    expect(calculateNextStreak("2026-12-22", 4, "2026-12-23")).toBe(5);
+  });
+
+  it("resets streak to 1 if a day was missed", () => {
+    expect(calculateNextStreak("2026-12-20", 7, "2026-12-23")).toBe(1);
   });
 });
