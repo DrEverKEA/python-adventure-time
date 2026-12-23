@@ -37,9 +37,7 @@ export const useProgressStore = create<ProgressState>()(
         return get().completedLessonIds.includes(lessonId);
       },
 
-      resetProgress: () => {
-        set(initialState);
-      },
+      resetProgress: () => set({ completedLessonIds: [], xp: 0 }),
     }),
     {
       name: "python-adventure-time-progress", // localStorage key
